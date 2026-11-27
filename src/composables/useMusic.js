@@ -1,6 +1,38 @@
 import { ref, computed, onUnmounted } from 'vue'
 
-const playlist = ref([{ id: 1, title: '一样的月光', artist: '徐佳莹', src: import.meta.env.BASE_URL + 'music/徐佳莹 - 一样的月光.mp3', cover: import.meta.env.BASE_URL + 'images/徐佳莹.png' }])
+const playlist = ref([{
+  id: 1,
+  title: '一样的月光',
+  artist: '徐佳莹',
+  note: '适合慢慢翻照片的一首歌。让它留在页面底部，翻到下一张的时候，音乐也能接着走。',
+  src: import.meta.env.BASE_URL + 'music/徐佳莹 - 一样的月光.mp3',
+  cover: import.meta.env.BASE_URL + 'images/徐佳莹.png'
+}, {
+  id: 2,
+  title: 'Carefree',
+  artist: 'Kevin MacLeod',
+  src: import.meta.env.BASE_URL + 'music/carefree.mp3',
+  note: '翻到旅行照片时，可以换这首轻快的小曲。',
+  source: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037',
+  licenseVersion: '4.0'
+}, {
+  id: 3,
+  title: 'Porch Swing Days - slower',
+  artist: 'Kevin MacLeod',
+  src: import.meta.env.BASE_URL + 'music/porch-swing-days-slower.mp3',
+  note: '让木吉他陪你慢慢读完一篇动态。',
+  source: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100715',
+  licenseVersion: '4.0'
+}, {
+  id: 4,
+  title: 'House In a Forest Loop',
+  artist: 'HorrorPen',
+  src: import.meta.env.BASE_URL + 'music/house-in-a-forest.ogg',
+  note: '一段短短的游戏配乐，适合边听边找桌面上的图标。',
+  source: 'https://opengameart.org/content/loop-house-in-a-forest',
+  copyright: '© 2012 HorrorPen',
+  licenseVersion: '3.0'
+}])
 const isPlaying = ref(false)
 const currentTrackIndex = ref(0)
 const currentTime = ref(0)

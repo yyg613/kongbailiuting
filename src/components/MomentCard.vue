@@ -22,6 +22,7 @@
       </div>
 
       <div class="moment-card__footer">
+        <PocketButton :item-key="'moment:' + moment.id" />
         <span v-if="moment.location" class="moment-card__location">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
           {{ moment.location }}
@@ -39,6 +40,7 @@
 import { ref, computed, inject, onMounted } from 'vue'
 import { useReveal } from '../composables/useReveal.js'
 import ContentImage from './ContentImage.vue'
+import PocketButton from './PocketButton.vue'
 import { readStorage, writeStorage } from '../utils/storage.js'
 
 const props = defineProps({

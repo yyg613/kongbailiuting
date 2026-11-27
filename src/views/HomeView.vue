@@ -3,7 +3,7 @@
     <div class="hero__content">
       <p class="hero__greeting"><span></span> 一个慢慢生长的个人小站</p>
       <h1 class="hero__name">把日子写成诗，<br>把喜欢留在<span>这里。</span></h1>
-      <p class="hero__tagline">你好，我是空白流汀。<br>在代码与画笔之间，捕捉生活中每一个温柔的瞬间。</p>
+      <p class="hero__tagline">你好，我是空白流汀。<br>喜欢画同人图、折腾网页，出门也爱随手拍几张。</p>
       <div class="hero__actions"><router-link to="/moments" class="button">翻翻生活碎片 <span aria-hidden="true">↗</span></router-link><router-link to="/#about" class="text-link">认识一下我 <span aria-hidden="true">→</span></router-link></div>
       <div class="hero__interests"><span>代码 / CODE</span><span>插画 / ART</span><span>日常 / LIFE</span></div>
     </div>
@@ -12,8 +12,10 @@
       <div class="hero__postcard"><span class="hero__tape" aria-hidden="true"></span><img :src="avatarUrl" alt="空白流汀的二次元头像" width="340" height="340" fetchpriority="high"><div class="hero__postcard-caption"><span>给平凡日子，一点浪漫</span><span aria-hidden="true">♡</span></div></div>
       <span class="hero__note">Stay curious, stay soft.</span>
     </div>
-    <div class="hero__bottom"><span>记录热爱，也记录成长</span><router-link to="/#moments">向下探索 ↓</router-link><span>EST. 2026</span></div>
+    <div class="hero__bottom"><span>记录热爱，也记录成长</span><router-link to="/#explore">随便逛逛 ↓</router-link><span>EST. 2026</span></div>
   </header>
+
+  <ExploreSection />
 
   <section class="section moments" id="moments" aria-labelledby="moments-title">
     <div class="section__inner">
@@ -32,10 +34,11 @@
 
   <section class="section about" id="about" aria-labelledby="about-title">
     <div class="section__inner about__layout">
-      <div class="about__heading"><p class="section__label">03 / ABOUT ME</p><h2 class="section__title" id="about-title">很高兴，<br>在这里遇见你。</h2><p class="section__intro">世界很大，这里是我的一小片天地。</p></div>
+      <div class="about__heading"><p class="section__label">03 / ABOUT ME</p><h2 class="section__title" id="about-title">关于我</h2></div>
       <div class="about__card">
-        <div class="about__identity"><img class="about__avatar" :src="avatarUrl" alt="" loading="lazy" width="72" height="72"><div><h3 class="about__name">空白流汀</h3><p class="about__title">二次元创作者 / 代码与艺术的探索者</p></div></div>
-        <p class="about__bio">喜欢用画笔和键盘记录生活中的美好瞬间。热爱二次元文化、插画创作与前端开发，相信技术与艺术可以交织出最温柔的世界。</p><p class="about__bio">这里有我的日常动态、作品分享，以及一些随心写下的文字。希望你在这里，也能找到一丝温暖与灵感。</p>
+        <div class="about__identity"><img class="about__avatar" :src="avatarUrl" alt="" loading="lazy" width="72" height="72"><div><h3 class="about__name">空白流汀</h3><p class="about__title">画同人，也写前端</p></div></div>
+        <p class="about__bio">五一打通了一直想玩的 RPG，通关以后还惦记着剧情，就又花了三天画了张同人图。写网页也差不多，自己的博客搭好了，还是忍不住给它加点好玩的。</p>
+        <p class="about__bio">这里还放着去天津拍的照片、考前突击线性代数的碎碎念，还有一张乱糟糟的电脑桌面截图。那些图标五颜六色的，我看着就觉得舒服。</p>
         <div class="about__tags"><span v-for="tag in ['插画', '前端开发', '摄影', '游戏', '二次元', '咖啡']" :key="tag" class="about__tag">{{ tag }}</span></div>
         <div class="about__contact">
           <a :href="emailLink" class="button button--outline" :title="contactEmail"><span aria-hidden="true">✉</span> 给我发邮件</a>
@@ -59,6 +62,7 @@ import { ref } from 'vue'
 import MomentList from '../components/MomentList.vue'
 import GalleryGrid from '../components/GalleryGrid.vue'
 import GuestbookComments from '../components/GuestbookComments.vue'
+import ExploreSection from '../components/ExploreSection.vue'
 import momentsData from '../data/moments.json'
 import galleryData from '../data/gallery.json'
 import guestbookData from '../data/guestbook.json'

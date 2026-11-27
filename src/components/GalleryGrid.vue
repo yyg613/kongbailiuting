@@ -1,37 +1,27 @@
 <template>
   <div class="gallery__grid">
-    <div v-for="item in items" :key="item.id" ref="itemsRef" class="gallery__item reveal" role="button" tabindex="0" :aria-label="`查看作品：${item.title}`" @click="openImage(item.image, item.title)" @keydown.enter.prevent="openImage(item.image, item.title)" @keydown.space.prevent="openImage(item.image, item.title)">
-      <div class="gallery__image-wrap"><ContentImage class="gallery__image" :src="item.image" :alt="item.title" /></div>
-      <div class="gallery__overlay">
-        <span class="gallery__item-title">{{ item.title }}</span>
-        <span class="gallery__item-desc">{{ item.desc }}</span>
-      </div>
-    </div>
+    <article v-for="item in items" :key="item.id" class="gallery__entry">
+      <button class="gallery__item" :aria-label="`查看作品：${item.title}`" @click="openLightbox(item.image, item.title)">
+        <span class="gallery__image-wrap"><ContentImage class="gallery__image" :src="item.image" :alt="item.title" /></span>
+        <span class="gallery__overlay">
+          <span class="gallery__item-title">{{ item.title }}</span>
+          <span class="gallery__item-desc">{{ item.desc }}</span>
+        </span>
+      </button>
+      <PocketButton :item-key="'gallery:' + item.id" />
+    </article>
   </div>
 </template>
 
 <script setup>
-import { ref, inject, onMounted } from 'vue'
-import { useReveal } from '../composables/useReveal.js'
+import { inject } from 'vue'
 import ContentImage from './ContentImage.vue'
-
-const props = defineProps({
-  items: { type: Array, required: true }
-})
-
+import PocketButton from './PocketButton.vue'
+defineProps({ items: { type: Array, required: true } })
 const openLightbox = inject('openLightbox')
-const itemsRef = ref([])
-const { registerReveal } = useReveal()
-
-function openImage(src, alt) {
-  if (openLightbox) {
-    openLightbox(src, alt)
-  }
-}
-
-onMounted(() => {
-  itemsRef.value.forEach((el) => {
-    registerReveal(el)
-  })
-})
 </script>
+
+<style scoped>
+.gallery__entry { min-width: 0; }
+.gallery__item, .gallery__image-wrap, .gallery__overlay { display: block; width: 100%; }
+</style>

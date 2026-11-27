@@ -12,9 +12,9 @@
           <span v-if="!currentTrack?.cover">🎵</span>
           <img v-else :src="currentTrack.cover" :alt="currentTrack.title">
         </button>
-        <div class="music-player__meta" @click="toggleExpanded">
-          <div class="music-player__title">{{ currentTrack?.title || '未选择音乐' }}</div>
-          <div class="music-player__artist">{{ currentTrack?.artist || '点击添加音乐' }}</div>
+        <div class="music-player__meta">
+          <button class="music-player__title" @click="toggleExpanded">{{ currentTrack?.title || '打开播放列表' }}</button>
+          <div class="music-player__artist">{{ currentTrack?.artist }} <button v-if="currentTrack?.note" class="track-note-link" :aria-expanded="isExpanded" @click="toggleExpanded">听歌纸条</button></div>
         </div>
       </div>
 
@@ -76,6 +76,15 @@
 
     <!-- 播放列表面板 -->
     <div v-if="isExpanded" id="music-playlist" class="music-player__playlist">
+      <aside v-if="currentTrack?.note" class="track-note">
+        <strong>《{{ currentTrack.title }}》的听歌纸条</strong>
+        <p>{{ currentTrack.note }}</p>
+        <p v-if="currentTrack.licenseVersion" class="track-credit">
+          <a :href="currentTrack.source" target="_blank" rel="noopener noreferrer">{{ currentTrack.copyright || currentTrack.artist }} · 作品来源</a>
+          · <a :href="'https://creativecommons.org/licenses/by/' + currentTrack.licenseVersion + '/'" target="_blank" rel="noopener noreferrer">CC BY {{ currentTrack.licenseVersion }}</a>
+          · 原版录音
+        </p>
+      </aside>
       <div class="music-player__playlist-header">
         <h3>播放列表</h3>
         <label class="music-player__add-btn">
@@ -156,6 +165,10 @@ function handleFileAdd(e) {
 </script>
 
 <style scoped>
+.track-note-link { padding: 0; font-size: inherit; color: var(--color-primary); text-decoration: underline; }
+.track-note { padding: 14px 20px; background: var(--color-soft); color: var(--color-text); font-size: 13px; }
+.track-note p { margin-top: 4px; }
+.track-credit a { text-decoration: underline; text-underline-offset: 2px; }
 .music-player {
   position: fixed;
   top: auto;
