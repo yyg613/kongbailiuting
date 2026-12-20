@@ -1,18 +1,7 @@
 <template>
   <article ref="cardRef" class="moment-card reveal" :aria-label="`${moment.date}的动态`">
-    <div class="moment-card__dot" aria-hidden="true"></div>
     <div class="moment-card__body">
-      <div class="moment-card__header">
-        <img class="moment-card__avatar" :src="avatarUrl" alt="" loading="lazy" width="40" height="40">
-        <div class="moment-card__meta">
-          <span class="moment-card__author">空白流汀</span>
-          <time class="moment-card__date" :datetime="moment.date">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            {{ formatDate(moment.date) }}
-          </time>
-        </div>
-      </div>
-
+      <time class="moment-card__date" :datetime="moment.date">{{ formatDate(moment.date) }}</time>
       <p class="moment-card__content">{{ moment.content }}</p>
 
       <div v-if="moment.images && moment.images.length > 0" class="moment-card__images">
@@ -49,7 +38,6 @@ const props = defineProps({
 
 const openLightbox = inject('openLightbox')
 
-const avatarUrl = import.meta.env.BASE_URL + 'images/avatar.jpg'
 const cardRef = ref(null)
 const { registerReveal } = useReveal()
 

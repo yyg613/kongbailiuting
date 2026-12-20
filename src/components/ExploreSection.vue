@@ -2,7 +2,7 @@
   <section id="explore" class="section" aria-labelledby="explore-title">
     <div class="section__inner">
       <div class="explore__header">
-        <h2 id="explore-title" class="section__title">随便逛逛<span>。</span></h2>
+        <div><p class="section__label">03　/　PLAYROOM</p><h2 id="explore-title" class="section__title">随便逛逛</h2></div>
         <div class="explore__switch" role="group" aria-label="选择逛逛方式">
           <button v-for="choice in choices" :key="choice.id" :aria-pressed="panel === choice.id" @click="panel = choice.id">
             {{ choice.label }}<span v-if="choice.id === 'pocket'"> · {{ savedMoments.length + savedGallery.length }}</span>
@@ -54,8 +54,8 @@ const savedGallery = computed(() => gallery.filter(item => pocket.value.has('gal
 <style scoped>
 .explore__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .explore__switch { display: flex; flex-wrap: wrap; gap: 4px; }
-.explore__switch button { font-size: 13px; padding: 9px 12px; border-radius: 6px; color: var(--color-text-secondary); }
-.explore__switch button[aria-pressed=true] { color: var(--color-primary); background: var(--color-soft); }
+.explore__switch button { font-size: 13px; padding: 9px 12px; border-bottom: 2px solid transparent; color: var(--color-text-secondary); }
+.explore__switch button[aria-pressed=true] { color: var(--color-primary); border-color: currentColor; }
 .pocket-hint { color: var(--color-text-secondary); font-size: 13px; }
 .pocket-view h3 { margin: 18px 0 12px; }
 </style>

@@ -1,6 +1,6 @@
 # 空白流汀
 
-Vue 3 + Vite 构建的个人静态博客，以低饱和粉色、纸张质感与清晰排版记录生活与灵感。支持浅色和深色模式，默认跟随系统，手动选择会保存在本机。
+Vue 3 + Vite 构建的个人静态博客，首页使用天津和盘锦的实拍照片做动态封面。拖动太阳或单击切换画面昼夜，右下角切换封面，左下角控制音乐。支持浅色和深色模式，默认跟随系统，手动选择会保存在本机。
 
 ## 开发与部署
 
@@ -22,6 +22,9 @@ npm run preview
 - `src/data/guestbook.json`：静态精选留言。在线留言由 Utterances 提供，仓库配置位于 `GuestbookComments.vue`。
 - `src/data/contact.js`：收件邮箱和邮件主题。“关于我”和页脚的“给我发邮件”入口使用 `mailto:` 打开访客默认邮件应用，并自动填写收件人和主题。
 - `public/images/avatar.jpg`：个人头像。
+- `src/components/JournalCover.vue`：太阳拖动、手势和动态排版。照片与对应的天际线裁切路径在 `src/data/skyline.js`。更换照片时，需同步修改 SVG 坐标和路径。
+- `public/type/`：标题使用本地 Noto Serif CJK SC Black 的四字子集，附 SIL OFL 许可。
+- `src/assets/previews/`：首页图片的本地 WebP 预览，文件名沿用 B 站图片链接中的原文件名（不含扩展名及裁剪参数）。没有匹配预览时直接使用原链接，点开大图也使用原链接。
 - `src/composables/useMusic.js`：默认播放列表，音乐与封面资源放在 `public/` 下，使用 `import.meta.env.BASE_URL` 拼接路径。
 - `src/views/HomeView.vue`：个人介绍、社交链接与 B 站视频。保留原视频，用户点击后才加载播放器。
 

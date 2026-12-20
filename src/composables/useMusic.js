@@ -4,7 +4,7 @@ const playlist = ref([{
   id: 1,
   title: '一样的月光',
   artist: '徐佳莹',
-  note: '适合慢慢翻照片的一首歌。让它留在页面底部，翻到下一张的时候，音乐也能接着走。',
+  note: '适合慢慢翻照片的一首歌。翻到下一张的时候，音乐也能接着走。',
   src: import.meta.env.BASE_URL + 'music/徐佳莹 - 一样的月光.mp3',
   cover: import.meta.env.BASE_URL + 'images/徐佳莹.png'
 }, {

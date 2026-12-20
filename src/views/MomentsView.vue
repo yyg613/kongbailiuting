@@ -1,14 +1,13 @@
 <template>
   <header class="page-header">
     <router-link to="/" class="text-link">← 回到首页</router-link>
-    <p class="section__label">THE LITTLE THINGS</p>
-    <h1 class="page-header__title" id="moments-title">生活碎片<span>。</span></h1>
-    <p class="page-header__desc">一些日常，一些灵感，还有认真生活的证据。</p>
+    <p class="section__label">JOURNAL　/　ARCHIVE</p>
+    <h1 class="page-header__title" id="moments-title">生活碎片</h1>
   </header>
   <section class="section moments" aria-labelledby="moments-title">
     <div class="section__inner">
       <div class="archive-tools">
-        <label class="search-field"><span aria-hidden="true">⌕</span><input v-model="query" type="search" placeholder="搜索文字、地点或日期…" aria-label="搜索动态"></label>
+        <label class="search-field"><span aria-hidden="true">⌕</span><input id="moment-search" v-model="query" type="search" placeholder="搜索文字、地点或日期…" aria-label="搜索动态"></label>
         <label class="archive-month"><span class="sr-only">按月份筛选</span><select v-model="month"><option value="">全部月份</option><option v-for="value in months" :key="value" :value="value">{{ value.replace('-', ' 年 ') }} 月</option></select></label>
         <span class="result-count" role="status">{{ filtered.length }} 条记录</span>
       </div>

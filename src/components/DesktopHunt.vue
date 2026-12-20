@@ -33,11 +33,11 @@ function select(spot) {
 }
 </script>
 <style scoped>
-.desk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
+.desk { background: var(--color-surface); border: 1px solid var(--color-border); overflow: hidden; }
 .desk__screen { position: relative; background: #202027; }
 .desk__screen img { width: 100%; height: auto; }
 .desk__pin { position: absolute; transform: translate(-50%, -50%); width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 2px solid white; border-radius: 50%; background: #35232dc9; color: white; font-size: 20px; box-shadow: 0 0 0 3px #0006; }
-.desk__pin[aria-pressed=true] { background: #943957; }
+.desk__pin[aria-pressed=true] { background: var(--color-primary-dark); }
 .desk__notes { padding: 20px; }
 .desk__notes h3 { font: 500 25px var(--font-display); }
 .desk__notes p { margin-top: 8px; font-size: 14px; color: var(--color-text-secondary); }

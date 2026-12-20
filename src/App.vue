@@ -1,9 +1,9 @@
 <template>
   <a class="skip-link" href="#main-content">跳到主要内容</a>
-  <AppNav />
+  <AppNav :on-cover="onCover" />
   <main id="main-content" tabindex="-1"><router-view /></main>
   <AppFooter />
-  <MusicPlayer />
+  <MusicPlayer :on-cover="onCover" />
   <Teleport to="body">
     <div v-if="lightboxOpen" class="lightbox lightbox--open" role="dialog" aria-modal="true" aria-label="图片预览" @click.self="closeLightbox">
       <button class="lightbox__close" @click="closeLightbox" aria-label="关闭预览">×</button>
@@ -15,7 +15,8 @@
   <button v-show="showBackToTop" class="back-to-top" aria-label="回到顶部" @click="scrollToTop">↑</button>
 </template>
 <script setup>
-import { ref, onMounted, onUnmounted, provide } from 'vue'
+import { useRoute } from 'vue-router'
+import { computed, ref, onMounted, onUnmounted, provide } from 'vue'
 import { useLightbox } from './composables/useLightbox.js'
 import { useToast } from './composables/useToast.js'
 import { useTheme } from './composables/useTheme.js'
@@ -27,9 +28,15 @@ const { lightboxOpen, lightboxSrc, lightboxAlt, openLightbox, closeLightbox, han
 const { toastMessage, toastVisible, showToast } = useToast()
 provide('openLightbox', openLightbox)
 provide('showToast', showToast)
+const route = useRoute()
+const atTop = ref(window.scrollY < 32)
+const onCover = computed(() => route.name === 'home' && atTop.value)
 const showBackToTop = ref(false)
 function scrollToTop() { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }) }
-function onScroll() { showBackToTop.value = window.scrollY > 500 }
+function onScroll() {
+  atTop.value = window.scrollY < 32
+  showBackToTop.value = window.scrollY > Math.max(500, window.innerHeight * .8)
+}
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
