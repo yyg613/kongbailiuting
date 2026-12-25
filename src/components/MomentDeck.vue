@@ -1,5 +1,5 @@
 <template>
-  <div v-if="card" class="deck">
+  <div v-if="card" class="deck glass">
     <button class="print" :aria-label="flipped ? '翻回正面' : '翻看卡片背面的原文'" :aria-pressed="flipped" @click="flipped = !flipped">
       <span v-if="flipped" class="print__back">{{ card.content }}</span>
       <ContentImage v-else-if="photo" :key="photo" class="print__photo" :src="photo" :alt="card.date + ' 的生活照片'" />
@@ -66,7 +66,7 @@ function draw() {
 </script>
 
 <style scoped>
-.deck { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 66px); padding: clamp(22px, 4vw, 46px); background: var(--color-soft); }
+.deck { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 66px); padding: clamp(22px, 4vw, 46px); }
 .print { width: 100%; min-width: 0; padding: 12px 12px 0; background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: 2px 7px 17px var(--color-shadow); transform: rotate(-2deg); text-align: left; }
 .print__back, .print__photo { display: grid; width: 100%; aspect-ratio: 1.65; object-fit: cover; }
 .print__back { place-content: center; padding: 12px; background: var(--color-bg); font: 16px/1.9 var(--font-display); overflow-wrap: anywhere; }

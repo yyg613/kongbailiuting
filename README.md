@@ -1,37 +1,62 @@
 # 空白流汀
 
-Vue 3 + Vite 构建的个人静态博客，首页使用天津和盘锦的实拍照片做动态封面。拖动太阳或单击切换画面昼夜，右下角切换封面，左下角控制音乐。支持浅色和深色模式，默认跟随系统，手动选择会保存在本机。
+Vue 3 + Vite 保留了天津、盘锦的实拍封面。拖动太阳切换昼夜，右下角切换画面，左下角控制音乐。生活碎片、作品集和个人介绍随前端一起发布。随笔、评论和留言由 Spring Boot 4 + JDBC 写入 MySQL 8。
 
-## 开发与部署
+| 入口 | 使用方式 |
+| --- | --- |
+| `/#/essays` | 按发布时间倒序读随笔，点开正文即可评论 |
+| `/#/essays/write` | 输入作者密钥后发布纯文本随笔。解锁后在详情页编辑或删除文章，在评论区或留言板删除留言 |
+| `/#/#guestbook` | 自定义昵称并填写邮箱后即可留言。往期精选和旧 GitHub 讨论区入口保留 |
 
-需要 Node.js 20.19+ 或 22.12+。
+作者密钥只在当前页面内存中保存，刷新或退出作者模式后需要重新输入。草稿保存在当前浏览器，发布成功后清除。删除随笔会一并删除该篇评论。邮箱仅校验格式，未经验证，保存在数据库中，不随公开接口返回。
 
-```bash
-npm ci
-npm run dev
-npm run build
-npm run preview
+## 背景与导航
+
+桌面点击顶部的图片图标，手机从菜单选择「更换背景」。可以预览 JPG、PNG、WebP 或 AVIF，调节模糊和亮度。保留首页城市封面与内页页头的原插画。首页滑动时，导航下划线跟随正在阅读的内容。
+
+- 「保存到本机」仅写入当前浏览器的 IndexedDB，不上传。选择「跟随全站」或「恢复默认」后保存即可清除个人覆盖。
+- 「博主 · 全站背景」用作者密钥解锁，确认发布后全站可见。图片在浏览器中转为长边最多 2048 像素、最多 1 MiB 的 JPEG，保存在 MySQL 的 `site_background` 单行表。服务内存只缓存当前版本，浏览器可通过 ETag 复用图片。恢复全站默认会使用 `public/images/sea-glass.webp`。
+
+## 本地开发
+
+使用 Node.js 20.19+ 或 22.12+、JDK 17 或 21、Maven 3.9 和 MySQL 8.0.18+。从仓库根目录操作。已有测试库时先核对库名，下面的初始化脚本只用于新库。运行单元和接口测试无需安装 MySQL，测试使用隔离的 H2。
+
+```powershell
+mvn -f backend/pom.xml test
+mysql -u root -p -e "source deploy/init.sql"
 ```
 
-开发地址：`http://localhost:5173/kongbailiuting/`。生产产物位于 `dist/`，GitHub Actions 自动部署 `main` 分支到 GitHub Pages。`vite.config.js` 中的 `base` 为 `/kongbailiuting/`；部署到其他目录时相应修改。使用 Hash 路由，无需服务器配置路由回退。
+保存 MySQL 显示的应用账号随机密码。在 PowerShell 7 的第一个窗口启动后端，密钥输入一串自己保存的随机十六进制字符，至少 32 位。缺失或过短会禁用作者接口。开发时保持 `TRUST_LOCAL_PROXY=false`。
+
+```powershell
+$env:DB_PASSWORD = Read-Host 'journal 账号密码' -MaskInput
+$env:AUTHOR_KEY = Read-Host '本地作者密钥' -MaskInput
+mvn -f backend/pom.xml spring-boot:run
+```
+
+第二个窗口启动前端。
+
+```powershell
+npm ci
+npm run dev
+```
+
+浏览器打开 `http://localhost:5173/`。Vite 会将 `/api` 代理到 `http://127.0.0.1:8080`。端口冲突时请同步修改后端的 `PORT` 和 `vite.config.js` 中的代理目标。
+
+## 发布
+
+[阿里云 2 核 2G 部署与回滚](deploy/README.md) 说明如何复用现有 HTTPS 站点，配置数据库、systemd、Nginx 反向代理和限流。
+
+- `npm run build` 输出站点根目录版本到 `dist/`，采用 Hash 路由。
+- `mvn -f backend/pom.xml package` 输出 `backend/target/journal.jar`。
+- GitHub Actions 由 Vite 检测 `GITHUB_ACTIONS`，以 `/kongbailiuting/` 为资源前缀 向 GitHub Pages 发布静态页面。Pages 无法运行 Spring Boot，随笔和留言需要访问已接入同域 `/api` 的站点。已配置 blog-sync 的服务器从 gh-pages 同步静态文件。后端 JAR、数据库和 Nginx 配置仍需单独部署。
 
 ## 内容维护
 
-- `src/data/moments.json`：动态。`id` 必须唯一，`date` 使用 `YYYY-MM-DD`。页面自动按时间倒序排列；动态页支持文字、地点、日期搜索和月份筛选，每次展示 6 条。
-- `src/data/gallery.json`：作品与画面收藏。包含标题、描述与图片地址，原作者署名请保留在标题或描述中。
-- `src/data/guestbook.json`：静态精选留言。在线留言由 Utterances 提供，仓库配置位于 `GuestbookComments.vue`。
-- `src/data/contact.js`：收件邮箱和邮件主题。“关于我”和页脚的“给我发邮件”入口使用 `mailto:` 打开访客默认邮件应用，并自动填写收件人和主题。
-- `public/images/avatar.jpg`：个人头像。
-- `src/components/JournalCover.vue`：太阳拖动、手势和动态排版。照片与对应的天际线裁切路径在 `src/data/skyline.js`。更换照片时，需同步修改 SVG 坐标和路径。
-- `public/type/`：标题使用本地 Noto Serif CJK SC Black 的四字子集，附 SIL OFL 许可。
-- `src/assets/previews/`：首页图片的本地 WebP 预览，文件名沿用 B 站图片链接中的原文件名（不含扩展名及裁剪参数）。没有匹配预览时直接使用原链接，点开大图也使用原链接。
-- `src/composables/useMusic.js`：默认播放列表，音乐与封面资源放在 `public/` 下，使用 `import.meta.env.BASE_URL` 拼接路径。
-- `src/views/HomeView.vue`：个人介绍、社交链接与 B 站视频。保留原视频，用户点击后才加载播放器。
-
-## 交互与体验
-
-点赞只保存本机偏好，不代表服务器实时统计；添加的本地音乐仅在当前会话有效。评论需要 GitHub 账号，首次点击才加载第三方脚本；连接失败时可重试或前往 GitHub 讨论区。外链图片加载失败会显示占位提示。
-
-导航、音乐进度、播放列表和图片预览支持键盘操作。图片预览支持 Escape 关闭、焦点约束与返回；系统开启减少动态效果后会关闭过渡。首页与动态页使用不同页面标题，动态路由单独加载。
-
-全局颜色、主题与响应式布局集中在 `src/style.css`；播放器局部样式位于 `src/components/MusicPlayer.vue`。
+- `src/data/moments.json` 保存动态。`id` 必须唯一，`date` 使用 `YYYY-MM-DD`。动态页支持文字、地点、日期搜索和月份筛选。
+- `src/data/gallery.json` 保存作品与画面收藏。请在标题或描述中保留原作者署名。
+- `src/data/guestbook.json` 保存静态精选留言。历史 GitHub 留言没有自动导入 MySQL。
+- `src/data/contact.js` 配置收件邮箱和邮件主题。`src/views/HomeView.vue` 包含个人介绍、社交链接及点击后加载的 B 站视频。
+- `public/images/avatar.jpg` 是个人头像。`src/assets/previews/` 保存与 B 站文件名对应的本地 WebP 预览，大图使用原链接。
+- `src/components/JournalCover.vue` 负责动态封面，换照片时同步更新 `src/data/skyline.js` 中的裁切路径。`public/type/` 包含 Noto Serif CJK SC Black 的四字子集与 SIL OFL 许可。
+- `src/style.css` 和 `src/journal.css` 管理主题与响应式布局。`src/composables/useMusic.js` 配置播放列表。添加的本地音乐仅在当前会话有效，点赞和口袋收藏保存在本机。

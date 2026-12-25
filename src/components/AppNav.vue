@@ -8,15 +8,19 @@
         </svg>
         空白流汀
       </router-link>
-      <ul id="nav-links" class="nav__links" :class="{ 'nav__links--open': menuOpen }">
+      <ul id="nav-links" ref="bar" class="nav__links" :style="{ '--marker-x': markerX }" :class="{ 'nav__links--open': menuOpen }">
         <li v-for="link in links" :key="link.to">
           <router-link :to="link.to" class="nav__link" :class="{ 'nav__link--active': active === link.to }"
-            :aria-current="active === link.to ? 'page' : undefined" @click="closeMenu()">{{ link.label }}</router-link>
+            :aria-current="active === link.to ? 'page' : null" @click="closeMenu()">{{ link.label }}</router-link>
         </li>
+        <li class="nav__mobile-settings"><button class="nav__link" @click="openBackground">更换背景</button></li>
       </ul>
       <div class="nav__actions">
         <button @click="search" aria-label="搜索生活碎片" title="搜索生活碎片">
           <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.6"/><path d="m16.2 16.2 5 5"/></svg>
+        </button>
+        <button class="nav__background" @click="openBackground" aria-label="更换背景" title="更换背景" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.65"/><path d="m3 18 4-4 3.5 3.5L17 11l4.5 4.5"/></svg>
         </button>
         <button @click="toggleTheme" :aria-label="isLight ? '切换到深色模式' : '切换到浅色模式'">
           <svg v-if="isLight" viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.35 9.35 0 1 0 11 11Z"/></svg>
@@ -30,25 +34,67 @@
   </nav>
 </template>
 <script setup>
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTheme } from '../composables/useTheme.js'
 
 defineProps({ onCover: Boolean })
+const emit = defineEmits(['background'])
 const { currentTheme, toggleTheme } = useTheme()
 const isLight = computed(() => currentTheme.value === 'default')
 const route = useRoute()
 const router = useRouter()
 const menuOpen = ref(false)
 const toggleRef = ref(null)
+const bar = ref(null)
+const markerX = ref()
+const active = ref('/')
 const links = [
-  { to: '/', label: '首页' },
-  { to: '/moments', label: '生活碎片' },
-  { to: '/#gallery', label: '作品集' },
-  { to: '/#about', label: '关于我' },
-  { to: '/#guestbook', label: '留言板' }
+  { to: '/', section: 'hero', label: '首页' },
+  { to: '/moments', section: 'moments', label: '生活碎片' },
+  { to: '/essays', section: 'essays', label: '随笔' },
+  { to: '/#gallery', section: 'gallery', label: '作品集' },
+  { to: '/#about', section: 'about', label: '关于我' },
+  { to: '/#guestbook', section: 'guestbook', label: '留言板' }
 ]
-const active = computed(() => links.find(link => link.to === route.fullPath)?.to || route.path)
+
+// Track the section crossing the upper third, even when the hash hasn't changed.
+function currentLink() {
+  if (route.name !== 'home') return route.name === 'moments' ? '/moments' : '/essays'
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) return '/#guestbook'
+  const line = Math.max(110, window.innerHeight / 3)
+  return links.findLast(link => document.getElementById(link.section)?.getBoundingClientRect().top <= line)?.to ?? '/'
+}
+
+let frame
+let observer
+function sync() {
+  frame = null
+  active.value = currentLink()
+  const item = bar.value.children[links.findIndex(link => link.to === active.value)]
+  if (item.offsetWidth) markerX.value = (item.offsetLeft + item.offsetWidth / 2) + 'px'
+}
+function scheduleSync() {
+  if (frame == null) frame = requestAnimationFrame(sync)
+}
+onMounted(() => {
+  observer = new ResizeObserver(scheduleSync)
+  observer.observe(bar.value)
+  observer.observe(document.getElementById('main-content'))
+  window.addEventListener('scroll', scheduleSync, { passive: true })
+  window.addEventListener('resize', scheduleSync)
+  scheduleSync()
+})
+onUnmounted(() => {
+  observer.disconnect()
+  cancelAnimationFrame(frame)
+  window.removeEventListener('scroll', scheduleSync)
+  window.removeEventListener('resize', scheduleSync)
+})
+function openBackground() {
+  closeMenu(menuOpen.value)
+  emit('background')
+}
 async function search() {
   closeMenu()
   await router.push('/moments')
@@ -56,7 +102,7 @@ async function search() {
   document.getElementById('moment-search')?.focus({ preventScroll: true })
 }
 function closeMenu(focus = false) { menuOpen.value = false; if (focus) toggleRef.value?.focus() }
-watch(() => route.fullPath, () => closeMenu())
+watch(() => route.fullPath, () => { closeMenu(); scheduleSync() })
 </script>
 
 <style scoped>
@@ -64,16 +110,27 @@ watch(() => route.fullPath, () => closeMenu())
   position: fixed;
   inset: 0 0 auto;
   z-index: 100;
-  background: var(--color-card);
-  box-shadow: 0 1px var(--color-border);
-  backdrop-filter: blur(15px);
-  transition: background .3s, color .3s;
+  --gutter: clamp(10px, 2.2vw, 52px);
+  transition: color .3s;
 }
+.nav::before, .nav__links--open {
+  background: var(--glass-dock);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--dock-blur);
+  backdrop-filter: var(--dock-blur);
+  border-radius: 22px;
+}
+.nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 9px var(--gutter);
+  transition: opacity .3s;
+  pointer-events: none;
+}
+.nav--cover::before { opacity: 0; }
 .nav--cover {
-  color: var(--color-text);
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
   color: var(--cover-ink, var(--color-text));
 }
 .nav__inner {
@@ -93,20 +150,21 @@ watch(() => route.fullPath, () => closeMenu())
 }
 .nav__logo svg { width: 36px; }
 .nav__logo:hover svg { transform: rotate(-12deg); }
-.nav__links { list-style: none; display: flex; gap: clamp(26px, 3.2vw, 66px); padding: 0; }
+.nav__links { list-style: none; display: flex; position: relative; gap: clamp(26px, 3.2vw, 66px); padding: 0; }
 .nav__link { display: block; position: relative; font-size: 15px; letter-spacing: .09em; padding: 12px 0; }
-.nav__link::after {
+.nav__links::after {
   content: '';
   position: absolute;
   background: #ea4024;
-  height: 2px;
-  width: 22px;
-  left: calc(50% - 11px);
-  bottom: 2px;
-  transform: scaleX(0);
-  transition: transform .25s;
+  border-radius: 3px;
+  height: 2.5px;
+  width: 25px;
+  left: -12.5px;
+  bottom: 4px;
+  transform: translateX(var(--marker-x));
+  opacity: v-bind('markerX ? 1 : 0');
+  transition: transform .38s cubic-bezier(.22, .8, .24, 1);
 }
-.nav__link--active::after, .nav__link:hover::after { transform: scaleX(1); }
 .nav--cover a:hover { color: inherit; }
 .nav__actions { display: flex; align-items: center; justify-self: end; gap: 14px; margin-right: -9px; }
 .nav__actions button { width: 40px; height: 44px; padding: 9px; }
@@ -114,15 +172,17 @@ watch(() => route.fullPath, () => closeMenu())
 .nav__actions svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .nav__logo svg, .nav__actions button { transition: transform .25s; }
 .nav__actions button:hover { transform: translateY(-2px); }
-.nav__toggle { display: none; }
-@media (max-width: 900px) {
+.nav__toggle, .nav__mobile-settings { display: none; }
+@media (max-width: 980px) {
   .nav__inner { display: flex; justify-content: space-between; }
   .nav__actions { gap: 2px; }
-  .nav__toggle { display: block; }
-  .nav__links { display: none; position: absolute; inset: 100% 0 auto; padding: 8px var(--edge) 24px; background: var(--color-surface); box-shadow: 0 14px 20px var(--color-shadow); }
+  .nav::before { inset-block: 7px; border-radius: 18px; }
+  .nav__toggle, .nav__mobile-settings { display: block; }
+  .nav__background, .nav__links::after { display: none; }
+  .nav__links { display: none; position: absolute; inset: 100% var(--gutter) auto; padding: 8px 20px; max-height: calc(100dvh - var(--nav-height) - 14px); overflow: auto; }
   .nav__links--open { display: block; }
   .nav__link--active { color: var(--color-primary); }
-  .nav__link::after { display: none; }
+  .nav__mobile-settings { border-top: 1px solid var(--rule); }
   .nav__logo { font-size: 18px; gap: 6px; }
   .nav__logo svg { width: 34px; }
 }

@@ -1,41 +1,117 @@
 <template>
-  <div class="guestbook__card">
-    <div class="guestbook__prompt"><div><h3>留下一封小小来信</h3><p>使用 GitHub 账号留言。也可以直接前往讨论区。</p></div><button v-if="status === 'idle' || status === 'error'" class="button button--outline" @click="loadComments">{{ status === 'error' ? '重新加载' : '加载留言板' }} ↗</button></div>
-    <p v-if="status === 'loading'" role="status">正在连接留言板…</p><p v-if="status === 'error'" role="status">暂时无法连接留言服务，请稍后重试。</p>
-    <div ref="container" class="guestbook__utterances"></div>
-    <a class="text-link guestbook__fallback" href="https://github.com/yyg613/kongbailiuting/issues" target="_blank" rel="noopener noreferrer">前往 GitHub 讨论区 ↗</a>
+  <div ref="thread" class="thread" :class="{ 'thread--board': !essayId }">
+    <div class="letter">
+      <img v-if="!essayId" class="letter__photo" :src="base + 'images/post.webp'" loading="lazy" width="1122" height="1402" alt="三花猫守着海边的红色邮筒">
+      <form class="stationery" @submit.prevent="send">
+        <div class="letter__top">
+          <h3>{{ essayId ? '写下评论' : '寄一张明信片' }}</h3>
+          <svg class="postmark" viewBox="0 0 110 56" aria-hidden="true" fill="none" stroke="currentColor">
+            <circle cx="78" cy="28" r="26"/><circle cx="78" cy="28" r="22"/>
+            <circle cx="78" cy="25" r="9" fill="currentColor"/>
+            <path d="M0 27q9-6 18 0t18 0t18 0t18 0t18 0M0 32q9-6 18 0t18 0t18 0t18 0t18 0M0 37q9-6 18 0t18 0t18 0t18 0t18 0"/>
+          </svg>
+        </div>
+        <div class="letter__fields">
+          <label>昵称<input v-model="nickname" placeholder="怎么称呼你？" autocomplete="nickname" required maxlength="32"></label>
+          <label>邮箱<input v-model="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label>
+        </div>
+        <label class="sr-only" :for="'body-' + (essayId || 'board')">{{ essayId ? '评论' : '留言' }}</label>
+        <textarea :id="'body-' + (essayId || 'board')" v-model="body" :readonly="sending" class="ruled" maxlength="1000" required rows="4"
+          :placeholder="essayId ? '读完这篇，想说点什么？' : '你那边的天空，今天是什么颜色？'"></textarea>
+        <div class="letter__bottom">
+          <small>昵称和内容会公开。邮箱仅供博主联系，不公开。<br>{{ body.length }} / 1000</small>
+          <button class="button" :disabled="sending || loading || cooldown > 0">{{ cooldown ? cooldown + ' 秒后重试' : sending ? '投递中…' : essayId ? '发表评论' : '寄出明信片' }}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 22 2l-8 20-3-9-9-3Zm9 3L22 2"/></svg>
+          </button>
+        </div>
+        <p v-if="warning" class="notice" role="alert">{{ warning }}</p>
+      </form>
+    </div>
+    <div class="thread__heading">
+      <h3>{{ essayId ? '最新评论' : '最近来信' }}</h3>
+      <a v-if="!essayId" class="text-link" href="https://github.com/yyg613/kongbailiuting/issues" target="_blank" rel="noopener noreferrer">往期 GitHub 留言 ↗</a>
+    </div>
+    <article v-for="item in items" :key="item.id" class="reply">
+      <span class="reply__avatar" aria-hidden="true">{{ Array.from(item.nickname)[0] }}</span>
+      <div><strong>{{ item.nickname }}</strong><time>{{ dateOf(item.createdAt) }}</time>
+        <button v-if="unlocked" class="text-link" @click="remove(item)">删除</button>
+        <p>{{ item.body }}</p>
+      </div>
+    </article>
+    <div class="thread__status" role="status">
+      <span v-if="loading">正在收信…</span>
+      <span v-else-if="error">{{ error }} <button class="text-link" @click="load">重试</button></span>
+      <button v-else-if="more" class="text-link" @click="load">翻看更早的{{ essayId ? '评论' : '来信' }} ↓</button>
+      <span v-else-if="!items.length">{{ essayId ? '还没有评论，来坐个沙发吧。' : '邮筒还空着，等第一封来信。' }}</span>
+    </div>
   </div>
 </template>
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
-import { useTheme } from '../composables/useTheme.js'
-const { currentTheme } = useTheme()
-const container = ref(null)
-const status = ref('idle')
+import { inject, ref, onMounted, onUnmounted } from 'vue'
+import { api, dateOf, usePages, unlocked } from '../composables/useJournal.js'
+const props = defineProps({ essayId: Number })
+const base = import.meta.env.BASE_URL
+const toast = inject('showToast')
+const thread = ref(null)
+const nickname = ref('')
+const email = ref('')
+const body = ref('')
+const warning = ref('')
+const sending = ref(false)
+const cooldown = ref(0)
 let timer
-function syncTheme() {
-  container.value?.querySelector('iframe')?.contentWindow?.postMessage({ type: 'set-theme', theme: currentTheme.value === 'cyberpunk' ? 'github-dark' : 'github-light' }, 'https://utteranc.es')
+const { items, loading, more, error, load } = usePages('/comments' + (props.essayId ? '?essayId=' + props.essayId : ''))
+let observer
+onMounted(() => {
+  observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect()
+      load()
+    }
+  }, { rootMargin: '400px' })
+  observer.observe(thread.value)
+})
+onUnmounted(() => { observer?.disconnect(); clearInterval(timer) })
+
+async function send() {
+  if (sending.value || loading.value || cooldown.value) return
+  warning.value = ''
+  if (!nickname.value.trim() || !body.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    warning.value = '请填写昵称、有效邮箱和正文。'
+    return
+  }
+  sending.value = true
+  try {
+    const item = await api('/comments', 'POST', {
+      nickname: nickname.value.trim(), email: email.value.trim(), body: body.value.trim(), essayId: props.essayId
+    })
+    if (error.value && !items.value.length) await load()
+    if (!items.value.some(row => row.id === item.id)) items.value.unshift(item)
+    body.value = ''
+    toast(props.essayId ? '评论已发布' : '明信片已寄出')
+  } catch (e) {
+    warning.value = e.message
+    if (e.retryAfter) {
+      cooldown.value = e.retryAfter
+      timer = setInterval(() => {
+        if (--cooldown.value <= 0) {
+          clearInterval(timer)
+          warning.value = ''
+        }
+      }, 1000)
+    }
+  } finally {
+    sending.value = false
+  }
 }
-function onMessage(event) {
-  if (event.origin !== 'https://utteranc.es' || event.source !== container.value?.querySelector('iframe')?.contentWindow) return
-  if (status.value === 'ready') return
-  status.value = 'ready'
-  clearTimeout(timer)
-  syncTheme()
+
+async function remove(item) {
+  if (!confirm('确定删除这条留言吗？')) return
+  try {
+    await api('/admin/comments/' + item.id, 'DELETE')
+    items.value = items.value.filter(row => row.id !== item.id)
+  } catch (e) {
+    toast(e.message)
+  }
 }
-function loadComments() {
-  clearTimeout(timer)
-  container.value.replaceChildren()
-  status.value = 'loading'
-  const script = document.createElement('script')
-  script.src = 'https://utteranc.es/client.js'
-  for (const [key, value] of Object.entries({ repo: 'yyg613/kongbailiuting', 'issue-term': 'pathname', label: 'comment', theme: currentTheme.value === 'cyberpunk' ? 'github-dark' : 'github-light', crossorigin: 'anonymous' })) script.setAttribute(key, value)
-  script.async = true
-  script.onerror = () => { status.value = 'error'; clearTimeout(timer) }
-  container.value.appendChild(script)
-  timer = setTimeout(() => { if (status.value === 'loading') status.value = 'error' }, 20000)
-}
-watch(currentTheme, syncTheme)
-onMounted(() => window.addEventListener('message', onMessage))
-onUnmounted(() => { clearTimeout(timer); window.removeEventListener('message', onMessage) })
 </script>

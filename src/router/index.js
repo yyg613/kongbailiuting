@@ -5,6 +5,9 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { title: '空白流汀 · 记录生活与灵感' } },
     { path: '/moments', name: 'moments', component: () => import('../views/MomentsView.vue'), meta: { title: '生活碎片 · 空白流汀' } },
+    { path: '/essays', name: 'essays', component: () => import('../views/EssaysView.vue'), meta: { title: '随笔 · 空白流汀' } },
+    { path: '/essays/write/:id(\\d+)?', name: 'write', component: () => import('../views/EditorView.vue'), meta: { title: '写随笔 · 空白流汀' } },
+    { path: '/essays/:id(\\d+)', name: 'essay', component: () => import('../views/EssayView.vue'), meta: { title: '阅读随笔 · 空白流汀' } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ],
   scrollBehavior(to, from, savedPosition) {

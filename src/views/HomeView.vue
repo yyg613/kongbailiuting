@@ -6,6 +6,10 @@
       <div class="section__header"><div><p class="section__label">01　/　JOURNAL</p><h2 class="section__title" id="moments-title">生活碎片</h2></div><router-link to="/moments" class="text-link">全部 {{ momentsData.length }} 条动态 ↗</router-link></div>
       <MomentList :moments="homeMoments" />
       <div class="moments__more"><router-link to="/moments" class="button button--outline">翻阅往期动态 →</router-link></div>
+      <router-link id="essays" class="coast-link" to="/essays">
+        <img :src="base + 'images/shore.webp'" width="2172" height="724" loading="lazy" alt="">
+        <div><p class="kicker">ESSAYS</p><h2>随笔</h2><span>翻开手帐　↗</span></div>
+      </router-link>
     </div>
   </section>
 
@@ -47,13 +51,16 @@
   <section class="section" aria-labelledby="video-title"><div class="section__inner video-section"><div><p class="section__label">ON MY SCREEN</p><h2 id="video-title">放映室</h2></div><div class="video-frame"><iframe v-if="videoLoaded" src="https://player.bilibili.com/player.html?isOutside=true&aid=616971477&bvid=BV11h4y1F73Y&cid=1224971263&p=1&autoplay=0" title="空白流汀分享的 B 站视频" loading="lazy" allowfullscreen></iframe><button v-else class="video-placeholder" @click="videoLoaded = true"><span aria-hidden="true">▷</span>点击加载 B 站视频<small>视频由 bilibili 提供</small></button></div></div></section>
 
   <section class="section guestbook" id="guestbook" aria-labelledby="guestbook-title"><div class="section__inner">
-    <div class="section__header"><div><p class="section__label">05　/　GUESTBOOK</p><h2 class="section__title" id="guestbook-title">留言板</h2></div><span class="guestbook__stamp" aria-hidden="true">✉</span></div>
-    <GuestbookComments />
+    <div class="section__header"><div><p class="section__label">05　/　GUESTBOOK</p><h2 class="section__title" id="guestbook-title">留言板</h2></div><button v-if="unlocked" class="text-link" @click="lock">退出作者模式</button></div>
+    <a v-if="staticMirror" href="https://hytrix.top/#/#guestbook" class="button">去主站留言 ↗</a>
+    <GuestbookComments v-else />
+    <h3 class="archive-heading">往期精选</h3>
     <div class="guestbook__messages" role="list" aria-label="精选留言"><div v-for="(msg, index) in guestbookData" :key="index" class="guestbook__message" role="listitem"><div class="guestbook__message-header"><span class="guestbook__message-avatar" aria-hidden="true">{{ msg.avatar }}</span><div><span class="guestbook__message-name">{{ msg.name }}</span><time class="guestbook__message-time" :datetime="msg.time.replaceAll('.', '-')">{{ msg.time }}</time></div></div><p class="guestbook__message-text">{{ msg.text }}</p></div></div>
   </div></section>
 </template>
 <script setup>
 import JournalCover from '../components/JournalCover.vue'
+import { staticMirror, unlocked, lock } from '../composables/useJournal.js'
 import { ref } from 'vue'
 import MomentList from '../components/MomentList.vue'
 import GalleryGrid from '../components/GalleryGrid.vue'
@@ -63,7 +70,8 @@ import momentsData from '../data/moments.json'
 import galleryData from '../data/gallery.json'
 import guestbookData from '../data/guestbook.json'
 import { contactEmail, emailLink } from '../data/contact.js'
-const avatarUrl = import.meta.env.BASE_URL + 'images/avatar.jpg'
+const base = import.meta.env.BASE_URL
+const avatarUrl = base + 'images/avatar.jpg'
 const homeMoments = [...momentsData].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4)
 const videoLoaded = ref(false)
 const expanded = ref(false)

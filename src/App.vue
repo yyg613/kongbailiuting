@@ -1,7 +1,14 @@
 <template>
   <a class="skip-link" href="#main-content">跳到主要内容</a>
-  <AppNav :on-cover="onCover" />
-  <main id="main-content" tabindex="-1"><router-view /></main>
+  <BackgroundPanel ref="background" />
+  <AppNav :on-cover="onCover" @background="background.open()" />
+  <main id="main-content" tabindex="-1">
+    <section v-if="staticMirror && route.path.startsWith('/essays')" class="reading">
+      <h1>随笔</h1>
+      <a class="button" :href="'https://hytrix.top/#' + route.path">到主站打开随笔 ↗</a>
+    </section>
+    <router-view v-else :key="route.path" />
+  </main>
   <AppFooter />
   <MusicPlayer :on-cover="onCover" />
   <Teleport to="body">
@@ -20,7 +27,9 @@ import { computed, ref, onMounted, onUnmounted, provide } from 'vue'
 import { useLightbox } from './composables/useLightbox.js'
 import { useToast } from './composables/useToast.js'
 import { useTheme } from './composables/useTheme.js'
+import { staticMirror } from './composables/useJournal.js'
 import AppNav from './components/AppNav.vue'
+import BackgroundPanel from './components/BackgroundPanel.vue'
 import AppFooter from './components/AppFooter.vue'
 import MusicPlayer from './components/MusicPlayer.vue'
 useTheme().initTheme()
@@ -29,6 +38,7 @@ const { toastMessage, toastVisible, showToast } = useToast()
 provide('openLightbox', openLightbox)
 provide('showToast', showToast)
 const route = useRoute()
+const background = ref(null)
 const atTop = ref(window.scrollY < 32)
 const onCover = computed(() => route.name === 'home' && atTop.value)
 const showBackToTop = ref(false)

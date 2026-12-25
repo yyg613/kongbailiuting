@@ -1,0 +1,23 @@
+[Unit]
+Description=Kongbailiuting journal API
+After=network.target mysql.service mysqld.service
+
+[Service]
+Type=simple
+User=journal
+Group=journal
+WorkingDirectory=/opt/journal
+EnvironmentFile=/etc/journal/journal.env
+ExecStart=/usr/bin/java -Xms32m -Xmx128m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -XX:ReservedCodeCacheSize=48m -XX:+ExitOnOutOfMemoryError -jar /opt/journal/journal.jar
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+MemoryMax=320M
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,9 +1,5 @@
 <template>
-  <header class="page-header">
-    <router-link to="/" class="text-link">← 回到首页</router-link>
-    <p class="section__label">JOURNAL　/　ARCHIVE</p>
-    <h1 class="page-header__title" id="moments-title">生活碎片</h1>
-  </header>
+  <JournalHeader archive />
   <section class="section moments" aria-labelledby="moments-title">
     <div class="section__inner">
       <div class="archive-tools">
@@ -20,6 +16,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import MomentList from '../components/MomentList.vue'
+import JournalHeader from '../components/JournalHeader.vue'
 import momentsData from '../data/moments.json'
 const allMoments = [...momentsData].sort((a, b) => b.date.localeCompare(a.date))
 const query = ref('')

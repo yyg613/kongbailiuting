@@ -234,8 +234,9 @@ function handleFileAdd(e) {
 }
 .radio:not(.radio--cover) .radio__open {
   width: 46px; height: 46px; border-radius: 50%; justify-content: center;
-  background: var(--color-surface); border: 1px solid var(--color-border);
-  box-shadow: 0 4px 24px var(--color-shadow);
+  background: var(--glass-dock); border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--dock-blur);
 }
 .radio__meta { display: grid; line-height: 1.7; letter-spacing: .08em; font-size: 12px; text-shadow: 0 1px 5px #001127ab; }
 .radio__meta > * { max-width: min(180px, 18vw); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
@@ -253,7 +254,8 @@ function handleFileAdd(e) {
   max-height: calc(100dvh - 160px);
   overflow: auto;
   color: var(--color-text);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: var(--dock-blur);
   box-shadow: 0 8px 60px #06193240;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -528,7 +530,7 @@ function handleFileAdd(e) {
 
 @media (max-width: 1070px) {
   .radio:not(.radio--cover) {
-    inset: calc(var(--nav-height) / 2 - 22px) calc(var(--edge) + 95px) auto auto;
+    inset: calc(var(--nav-height) / 2 - 22px) calc(var(--edge) + 149px) auto auto;
     z-index: 101;
     color: var(--color-text);
   }
@@ -536,6 +538,7 @@ function handleFileAdd(e) {
     width: 40px;
     height: 44px;
     background: transparent;
+    backdrop-filter: none;
     box-shadow: none;
     border: none;
   }
@@ -547,7 +550,7 @@ function handleFileAdd(e) {
     left: auto;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .radio:not(.radio--cover) { right: calc(var(--edge) + 117px); }
 }
 @media (max-width: 680px) {
