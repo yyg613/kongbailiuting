@@ -5,14 +5,27 @@ CREATE TABLE IF NOT EXISTS essays (
     created_at BIGINT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS moments (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    content VARCHAR(3000) NOT NULL,
+    day_text CHAR(10) NOT NULL,
+    place VARCHAR(120) NOT NULL,
+    tags VARCHAR(120) NOT NULL,
+    pinned BOOLEAN NOT NULL,
+    photos VARCHAR(800) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS comments (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     essay_id BIGINT NULL,
+    moment_id BIGINT NULL,
     nickname VARCHAR(32) NOT NULL,
     email VARCHAR(254) NOT NULL,
     body VARCHAR(1000) NOT NULL,
     created_at BIGINT NOT NULL,
     INDEX idx_thread (essay_id, id),
+    INDEX idx_moment (moment_id, id),
+    CONSTRAINT fk_moment FOREIGN KEY (moment_id) REFERENCES moments(id) ON DELETE CASCADE,
     CONSTRAINT fk_essay FOREIGN KEY (essay_id) REFERENCES essays(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

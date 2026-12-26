@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.datasource.url=jdbc:h2:mem:journal;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
-        "spring.datasource.password=", "spring.sql.init.mode=always",
+        "JOURNAL_LOCAL_PHOTOS=target/test-photos", "JOURNAL_OSS_BUCKET=", "spring.datasource.password=", "spring.sql.init.mode=always",
         "journal.author-key=" + JournalTest.KEY, "journal.trust-local-proxy=true"
 })
 class JournalTest {
@@ -68,6 +68,38 @@ class JournalTest {
         assertFalse(result.body().contains("reader@"));
         assertFalse(result.body().contains("\"email\""));
         return result;
+    }
+
+    @Test
+    void photoMomentLifecycle() throws Exception {
+        var out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(16,9,BufferedImage.TYPE_INT_RGB), "jpg",out);
+        String host = "http://127.0.0.1:" + port;
+        var req = HttpRequest.newBuilder(URI.create(host + "/api/admin/photos"))
+                .header("Content-Type","image/jpeg").POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()));
+        assertEquals(401,client.send(req.build(),HttpResponse.BodyHandlers.discarding()).statusCode());
+        req.header("Authorization","Bearer "+KEY);
+        var response = client.send(req.build(),HttpResponse.BodyHandlers.ofString());
+        assertEquals(200,response.statusCode());
+        String photo = json.readTree(response.body()).get("url").asString();
+        assertArrayEquals(out.toByteArray(),client.send(HttpRequest.newBuilder(URI.create(host+photo)).build(),
+                HttpResponse.BodyHandlers.ofByteArray()).body());
+        String draft = """
+                {"date":"2026-12-26","content":"下雪","pinned":true,"location":"锦州","tags":"冬","images":["PHOTO"]}
+                """.replace("PHOTO",photo);
+        call("POST","admin/moments",draft,401);
+        call("POST","admin/moments",draft.replace(photo,"https://example.com"),400);
+        call("POST","admin/moments",draft,204);
+        var record = json.readTree(call("GET","moments","",200)).get(0);
+        long id = record.get("id").asLong();
+        assertTrue(record.get("pinned").asBoolean());
+        call("PUT","admin/moments/"+id,draft.replace("下雪","晴天"),204);
+        assertTrue(call("GET","moments","",200).contains("晴天"));
+        call("POST","comments",MESSAGE.replace("{","{\"momentId\":"+id+","),201);
+        assertFalse(call("GET","comments","",200).contains("收到"));
+        assertTrue(call("GET","comments?momentId="+id,"",200).contains("收到"));
+        call("DELETE","admin/moments/"+id,"",204);
+        assertFalse(call("GET","comments?momentId="+id,"",200).contains("收到"));
     }
 
     @Test

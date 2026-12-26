@@ -24,7 +24,7 @@ class JournalController {
     record EssayInput(@NotBlank @Size(max = 100) @Pattern(regexp = SINGLE_LINE) String title,
                       @NotBlank @Size(max = 30000) String body) {}
     record Essay(long id, String title, String body, long createdAt) {}
-    record CommentInput(@Positive Long essayId,
+    record CommentInput(@Positive Long essayId, @Positive Long momentId,
                         @NotBlank @Size(max = 32) @Pattern(regexp = SINGLE_LINE) String nickname,
                         @NotBlank @Email @Size(max = 254) @Pattern(regexp = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+") String email,
                         @NotBlank @Size(max = 1000) String body) {}
@@ -80,9 +80,14 @@ class JournalController {
 
     @GetMapping("/comments")
     Page<Comment> comments(@RequestParam(required = false) @Positive Long essayId,
+                           @RequestParam(required = false) @Positive Long momentId,
                            @RequestParam(defaultValue = "9223372036854775807") @Positive long before) {
-        var query = db.sql("SELECT id, nickname, body, created_at FROM comments WHERE id < ? AND essay_id "
-                + (essayId == null ? "IS NULL" : "= ?") + " ORDER BY id DESC LIMIT 11").param(before);
+        if (essayId != null && momentId != null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        String thread = momentId != null ? "moment_id = ?" : essayId != null ? "essay_id = ?" :
+                "essay_id IS NULL AND moment_id IS NULL";
+        var query = db.sql("SELECT id, nickname, body, created_at FROM comments WHERE id < ? AND "
+                + thread + " ORDER BY id DESC LIMIT 11").param(before);
+        if (momentId != null) query.param(momentId);
         if (essayId != null) query.param(essayId);
         return Page.of(query.query(Comment.class).list());
     }
@@ -90,11 +95,13 @@ class JournalController {
     @PostMapping("/comments")
     @ResponseStatus(HttpStatus.CREATED)
     Comment comment(@Valid @RequestBody CommentInput input) {
+        if (input.essayId() != null && input.momentId() != null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var keys = new GeneratedKeyHolder();
         long now = System.currentTimeMillis();
         try {
-            db.sql("INSERT INTO comments (essay_id, nickname, email, body, created_at) VALUES (?, ?, ?, ?, ?)")
+            db.sql("INSERT INTO comments (essay_id, moment_id, nickname, email, body, created_at) VALUES (?, ?, ?, ?, ?, ?)")
                     .param(1, input.essayId(), Types.BIGINT)
+                    .param(2, input.momentId(), Types.BIGINT)
                     .params(input.nickname().strip(), input.email(), input.body().strip(), now)
                     .update(keys, "id");
         } catch (DataIntegrityViolationException ex) {

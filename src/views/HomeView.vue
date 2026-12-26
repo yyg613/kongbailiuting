@@ -61,18 +61,19 @@
 <script setup>
 import JournalCover from '../components/JournalCover.vue'
 import { staticMirror, unlocked, lock } from '../composables/useJournal.js'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import MomentList from '../components/MomentList.vue'
 import GalleryGrid from '../components/GalleryGrid.vue'
 import GuestbookComments from '../components/GuestbookComments.vue'
 import ExploreSection from '../components/ExploreSection.vue'
-import momentsData from '../data/moments.json'
+import { moments as momentsData, refresh } from '../composables/useMoments.js'
 import galleryData from '../data/gallery.json'
 import guestbookData from '../data/guestbook.json'
 import { contactEmail, emailLink } from '../data/contact.js'
 const base = import.meta.env.BASE_URL
 const avatarUrl = base + 'images/avatar.jpg'
-const homeMoments = [...momentsData].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4)
+refresh()
+const homeMoments = computed(() => momentsData.value.slice(0, 4))
 const videoLoaded = ref(false)
 const expanded = ref(false)
 

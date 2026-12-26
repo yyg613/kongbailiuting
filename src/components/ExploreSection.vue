@@ -9,7 +9,7 @@
           </button>
         </div>
       </div>
-      <MomentDeck v-if="panel === 'deck'" />
+      <MomentDeck :key="moments.map(m => m.id).join()" v-if="panel === 'deck'" />
       <DesktopHunt v-if="visitedDesk" v-show="panel === 'desk'" />
       <div v-if="panel === 'pocket'" class="pocket-view">
         <p v-if="!savedMoments.length && !savedGallery.length" class="empty-state">
@@ -36,7 +36,7 @@ import MomentDeck from './MomentDeck.vue'
 import DesktopHunt from './DesktopHunt.vue'
 import MomentList from './MomentList.vue'
 import GalleryGrid from './GalleryGrid.vue'
-import moments from '../data/moments.json'
+import { moments } from '../composables/useMoments.js'
 import gallery from '../data/gallery.json'
 import { pocket } from '../composables/usePocket.js'
 
@@ -48,7 +48,7 @@ const choices = [
 ]
 const visitedDesk = ref(false)
 watch(panel, value => { if (value === 'desk') visitedDesk.value = true })
-const savedMoments = computed(() => moments.filter(item => pocket.value.has('moment:' + item.id)))
+const savedMoments = computed(() => moments.value.filter(item => pocket.value.has('moment:' + item.id)))
 const savedGallery = computed(() => gallery.filter(item => pocket.value.has('gallery:' + item.id)))
 </script>
 <style scoped>

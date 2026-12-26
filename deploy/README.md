@@ -97,3 +97,17 @@ mysqldump -u root -p --single-transaction --no-tablespaces journal > "/var/backu
 ```
 
 **回滚**　先切回旧静态目录或恢复旧 `index.html` 和对应资源。首次接入时撤去新增的两处 include，执行 `nginx -t && systemctl reload nginx`，再用 `systemctl disable --now journal` 停用新服务。后续版本则换回备份的 JAR 和配置，执行 `systemctl daemon-reload && systemctl restart journal`。保留现有数据。需要恢复备份时，先导入独立空库验证，再决定如何处理备份后的新增留言和随笔。
+
+### 生活碎片和私有 OSS
+
+已有旧版数据库先备份，再从仓库根目录进入 MySQL 管理员客户端执行一次 `SOURCE deploy/upgrade-moments.sql`。全新安装只运行 init.sql。同步更新 nginx-http.conf、nginx-site.conf 和 JAR。
+
+北京 ECS 绑定以云服务器 ECS 为信任主体的实例角色，附加 oss-policy.json 中的自定义策略。桶保持私有并开启阻止公共访问。服务通过同地域内网访问 OSS，在 journal.env 追加以下配置并重启 journal。
+
+```ini
+JOURNAL_OSS_REGION=cn-beijing
+JOURNAL_OSS_BUCKET=kongbailiuting
+JOURNAL_OSS_ROLE=LiutingOssRole
+```
+
+本地开发可仅设置 JOURNAL_LOCAL_PHOTOS 指向测试目录。使用 HTTPS 打开 /#/studio，以随笔作者密钥登录。一次最多选九张图，浏览器压缩后逐张上传。旧版静态碎片保留只读。新碎片支持评论、置顶和管理。图片由博客提供公开访问，知道链接的人可以访问。删除碎片会删除关联评论，已上传的图片仍保留，清理时在 OSS 控制台确认无引用后手动操作。

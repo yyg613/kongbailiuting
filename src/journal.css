@@ -307,3 +307,14 @@
   .panorama h1 { font-size: 28px; }
   .panorama .kicker { letter-spacing: .04em; }
 }
+
+.moment-card__images.nine { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.nine .moment-card__image-wrap { aspect-ratio: 1; }
+.moment-tags { color: var(--sea); margin-bottom: 14px; overflow-wrap:anywhere; }
+.moment-card.expanded .moment-card__body { height:auto; }
+.moment-card .thread { margin-top: 22px; }
+.moment-card .stationery { padding: 16px; }
+.moment-card .letter__fields { grid-template-columns: 1fr; gap: 12px; }
+.moment-card .letter__bottom { flex-wrap:wrap; }
+.moment-card__footer { flex-wrap:wrap; }
+.moment-card__location { flex:1; }

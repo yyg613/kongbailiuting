@@ -60,7 +60,7 @@ const links = [
 
 // Track the section crossing the upper third, even when the hash hasn't changed.
 function currentLink() {
-  if (route.name !== 'home') return route.name === 'moments' ? '/moments' : '/essays'
+  if (route.name !== 'home') return ['studio', 'moments'].includes(route.name) ? '/moments' : '/essays'
   if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) return '/#guestbook'
   const line = Math.max(110, window.innerHeight / 3)
   return links.findLast(link => document.getElementById(link.section)?.getBoundingClientRect().top <= line)?.to ?? '/'

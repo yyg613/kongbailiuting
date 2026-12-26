@@ -66,7 +66,7 @@ class BackgroundController {
         cached = Optional.empty();
     }
 
-    private void validateJpeg(byte[] image) {
+    static void validateJpeg(byte[] image) {
         var reader = ImageIO.getImageReadersByFormatName("jpeg").next();
         try (var stream = new MemoryCacheImageInputStream(new ByteArrayInputStream(image))) {
             reader.setInput(stream, true, true);

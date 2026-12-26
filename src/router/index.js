@@ -8,6 +8,7 @@ const router = createRouter({
     { path: '/essays', name: 'essays', component: () => import('../views/EssaysView.vue'), meta: { title: '随笔 · 空白流汀' } },
     { path: '/essays/write/:id(\\d+)?', name: 'write', component: () => import('../views/EditorView.vue'), meta: { title: '写随笔 · 空白流汀' } },
     { path: '/essays/:id(\\d+)', name: 'essay', component: () => import('../views/EssayView.vue'), meta: { title: '阅读随笔 · 空白流汀' } },
+    { path: '/studio', name: 'studio', component: () => import('../views/StudioView.vue'), meta: { title: '创作中心 · 空白流汀' } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ],
   scrollBehavior(to, from, savedPosition) {

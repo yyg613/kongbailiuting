@@ -3,9 +3,9 @@
   <BackgroundPanel ref="background" />
   <AppNav :on-cover="onCover" @background="background.open()" />
   <main id="main-content" tabindex="-1">
-    <section v-if="staticMirror && route.path.startsWith('/essays')" class="reading">
-      <h1>随笔</h1>
-      <a class="button" :href="'https://hytrix.top/#' + route.path">到主站打开随笔 ↗</a>
+    <section v-if="staticMirror && (route.path.startsWith('/essays') || route.name === 'studio')" class="reading">
+      <h1>{{ route.meta.title }}</h1>
+      <a class="button" :href="'https://hytrix.top/#' + route.path">前往主站 ↗</a>
     </section>
     <router-view v-else :key="route.path" />
   </main>

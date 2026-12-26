@@ -1,31 +1,36 @@
 <template>
-  <article ref="cardRef" class="moment-card reveal" :aria-label="`${moment.date}的动态`">
+  <article ref="cardRef" class="moment-card reveal" :class="{ expanded: show }" :aria-label="`${moment.date}的动态`">
     <div class="moment-card__body">
-      <time class="moment-card__date" :datetime="moment.date">{{ formatDate(moment.date) }}</time>
+      <time class="moment-card__date" :datetime="moment.date">{{ moment.pinned ? "置顶 · " : "" }}{{ formatDate(moment.date) }}</time>
       <p class="moment-card__content">{{ moment.content }}</p>
 
-      <div v-if="moment.images && moment.images.length > 0" class="moment-card__images">
+      <div v-if="moment.images && moment.images.length > 0" class="moment-card__images" :class="{ nine: moment.images.length > 2 }">
         <div v-for="(img, index) in moment.images" :key="index" class="moment-card__image-wrap" role="button" tabindex="0" :aria-label="`查看大图 ${index + 1}`" @click="openImage(img, moment.content)" @keydown.enter.prevent="openImage(img, moment.content)" @keydown.space.prevent="openImage(img, moment.content)">
           <ContentImage class="moment-card__image" :src="img" :alt="moment.content" />
         </div>
       </div>
 
+      <p v-if="moment.tags" class="moment-tags">{{ moment.tags }}</p>
       <div class="moment-card__footer">
         <PocketButton :item-key="'moment:' + moment.id" />
         <span v-if="moment.location" class="moment-card__location">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
           {{ moment.location }}
         </span>
+        <button v-if="moment.postId" class="text-link" :aria-expanded="show" @click="show = !show">{{ show ? '收起' : '评论' }}</button>
         <button class="moment-card__action moment-card__like-btn" :class="{ liked: liked }" :aria-pressed="liked" :aria-label="liked ? '取消喜欢（仅保存在本机）' : '喜欢（仅保存在本机）'" title="喜欢状态仅保存在本机" @click="toggleLike">
           <svg viewBox="0 0 24 24" :fill="liked ? 'var(--color-coral)' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span class="like-count">{{ displayLikes }}</span>
         </button>
       </div>
     </div>
+    <GuestbookComments v-if="show" :moment-id="moment.postId" />
   </article>
 </template>
 
 <script setup>
+import GuestbookComments from './GuestbookComments.vue'
+const show = ref(false)
 import { ref, computed, inject, onMounted } from 'vue'
 import { useReveal } from '../composables/useReveal.js'
 import ContentImage from './ContentImage.vue'

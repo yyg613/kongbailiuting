@@ -19,11 +19,11 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import moments from '../data/moments.json'
+import { moments } from '../composables/useMoments.js'
 import ContentImage from './ContentImage.vue'
 import PocketButton from './PocketButton.vue'
 
-const ids = moments.map(item => item.id)
+const ids = moments.value.map(item => item.id)
 const storageKey = 'kongbailiuting-photo-deck'
 function shuffle() {
   const shuffled = [...ids]
@@ -46,7 +46,7 @@ const initial = restore()
 const order = ref(initial.order)
 const position = ref(initial.position)
 const flipped = ref(false)
-const card = computed(() => moments.find(item => item.id === order.value[position.value]))
+const card = computed(() => moments.value.find(item => item.id === order.value[position.value]))
 const photo = computed(() => card.value?.id === 13 ? import.meta.env.BASE_URL + 'images/desk.webp' : card.value?.images?.[0])
 function persist() {
   try { sessionStorage.setItem(storageKey, JSON.stringify({ order: order.value, position: position.value })) } catch { /* In-memory deck. */ }
