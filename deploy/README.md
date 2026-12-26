@@ -110,4 +110,11 @@ JOURNAL_OSS_BUCKET=kongbailiuting
 JOURNAL_OSS_ROLE=LiutingOssRole
 ```
 
+北京轻量应用服务器使用同样的地域和桶名，省略 JOURNAL_OSS_ROLE。创建专用 RAM 用户，仅授予 oss-policy.json 中的权限。通过服务器本机终端将该用户的 AccessKey ID 和 Secret 分两行写入 /etc/journal/oss.credentials，属主 root，权限 0600。不要放进仓库或前端。用 systemctl edit journal 加入以下配置，执行 systemctl daemon-reload 和 systemctl restart journal。轮换凭据后也要重启服务。
+
+```ini
+[Service]
+LoadCredential=journal-oss:/etc/journal/oss.credentials
+```
+
 本地开发可仅设置 JOURNAL_LOCAL_PHOTOS 指向测试目录。使用 HTTPS 打开 /#/studio，以随笔作者密钥登录。一次最多选九张图，浏览器压缩后逐张上传。旧版静态碎片保留只读。新碎片支持评论、置顶和管理。图片由博客提供公开访问，知道链接的人可以访问。删除碎片会删除关联评论，已上传的图片仍保留，清理时在 OSS 控制台确认无引用后手动操作。

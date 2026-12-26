@@ -24,6 +24,16 @@ import static org.junit.jupiter.api.Assertions.*;
         "journal.author-key=" + JournalTest.KEY, "journal.trust-local-proxy=true"
 })
 class JournalTest {
+    @Test
+    void privateBucketNeedsExplicitCredentials(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        var file = dir.resolve("journal-oss");
+        java.nio.file.Files.writeString(file, "test-id\n");
+        assertThrows(java.io.IOException.class, () ->
+                new PhotoController("test-bucket", "cn-beijing", "", "", dir.toString()));
+        java.nio.file.Files.writeString(file, "test-id\ntest-secret\n");
+        new PhotoController("test-bucket", "cn-beijing", "", "", dir.toString()).close();
+    }
+
     static final String KEY = "only-for-tests-000000000000000000";
     private static final String ESSAY = """
             {"title":" 海边 ","body":"晴天 🌊"}

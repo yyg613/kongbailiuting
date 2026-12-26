@@ -4,6 +4,7 @@ import com.aliyun.oss.*;
 import com.aliyun.oss.common.auth.Credentials;
 import com.aliyun.oss.common.auth.CredentialsProvider;
 import com.aliyun.oss.common.auth.DefaultCredentials;
+import com.aliyun.oss.common.auth.DefaultCredentialProvider;
 import com.aliyuncs.auth.BasicSessionCredentials;
 import com.aliyuncs.auth.InstanceProfileCredentialsProvider;
 import com.aliyun.oss.common.comm.SignVersion;
@@ -28,10 +29,11 @@ class PhotoController {
     PhotoController(@Value("${JOURNAL_OSS_BUCKET:}") String bucket,
                     @Value("${JOURNAL_OSS_REGION:}") String region,
                     @Value("${JOURNAL_OSS_ROLE:}") String role,
-                    @Value("${JOURNAL_LOCAL_PHOTOS:}") String folder) {
+                    @Value("${JOURNAL_LOCAL_PHOTOS:}") String folder,
+                    @Value("${CREDENTIALS_DIRECTORY:}") String credentialsDir) throws IOException {
         this.bucket = bucket;
         local = folder.isBlank() ? null : Path.of(folder);
-        if (bucket.isBlank() || region.isBlank() || role.isBlank()) {
+        if (bucket.isBlank() || region.isBlank()) {
             client = null;
             return;
         }
@@ -42,8 +44,16 @@ class PhotoController {
         config.setSocketTimeout(6000);
         config.setMaxErrorRetry(1);
         client = OSSClientBuilder.create().endpoint("https://oss-" + region + "-internal.aliyuncs.com")
-                .region(region).credentialsProvider(instanceRole(role))
+                .region(region).credentialsProvider(role.isBlank() ? serviceCredentials(credentialsDir) : instanceRole(role))
                 .clientConfiguration(config).build();
+    }
+
+    private static CredentialsProvider serviceCredentials(String directory) throws IOException {
+        if (directory.isBlank()) throw new IOException("Missing OSS credential directory");
+        var lines = Files.readAllLines(Path.of(directory, "journal-oss"));
+        if (lines.size() != 2 || lines.stream().anyMatch(String::isBlank))
+            throw new IOException("Invalid OSS credential file");
+        return new DefaultCredentialProvider(lines.get(0).strip(), lines.get(1).strip());
     }
 
     // Use the ECS SDK's IMDSv2 provider, including automatic session refresh.
